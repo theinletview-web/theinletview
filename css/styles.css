@@ -1280,7 +1280,7 @@ progress {
   }
   .col-lg-3 {
     flex: 0 0 auto;
-    width: 25%;
+    width: 32%;
   }
   .col-lg-4 {
     flex: 0 0 auto;
@@ -1288,7 +1288,7 @@ progress {
   }
   .col-lg-5 {
     flex: 0 0 auto;
-    width: 41.66666667%;
+    width: 33.66666667%;
   }
   .col-lg-6 {
     flex: 0 0 auto;
@@ -1296,7 +1296,7 @@ progress {
   }
   .col-lg-7 {
     flex: 0 0 auto;
-    width: 58.33333333%;
+    width: 34.33333333%;
   }
   .col-lg-8 {
     flex: 0 0 auto;
@@ -11562,3 +11562,493 @@ color:#fff;
     opacity: 0.8;
 }
 
+/* ==========================================
+   AVAILABILITY BOX
+   ========================================== */
+
+.availability-box {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 30px 25px;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(67, 53, 44, 0.12);
+}
+
+
+/* ==========================================
+   TITLE
+   ========================================== */
+
+.availability-title {
+    font-family: "Cinzel", serif;
+    color: #43352c !important;
+    font-size: 1.6rem;
+}
+
+.availability-subtitle {
+    color: #75685d !important;
+    font-size: 0.9rem;
+}
+
+
+/* ==========================================
+   CALENDAR CONTAINER
+   ========================================== */
+
+#availabilityCalendar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+#availabilityCalendar .flatpickr-calendar {
+    width: 100% !important;
+    max-width: 430px;
+    min-width: 0 !important;
+    margin: 0 auto;
+    box-sizing: border-box;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#availabilityCalendar .flatpickr-innerContainer,
+#availabilityCalendar .flatpickr-rContainer,
+#availabilityCalendar .flatpickr-days,
+#availabilityCalendar .flatpickr-weekdays {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+#availabilityCalendar .dayContainer {
+    display: flex;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+
+/* ==========================================
+   MONTH
+   ========================================== */
+
+#availabilityCalendar .flatpickr-months {
+    padding-bottom: 10px;
+}
+
+#availabilityCalendar .flatpickr-current-month {
+    font-family: "Cinzel", serif !important;
+    color: #43352c !important;
+}
+
+
+/* ==========================================
+   WEEKDAYS
+   ========================================== */
+
+#availabilityCalendar .flatpickr-weekday {
+    color: #75685d !important;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   ALL DAYS
+   ========================================== */
+
+#availabilityCalendar .flatpickr-day {
+    flex: 0 0 14.2857%;
+    width: 14.2857%;
+    max-width: 14.2857%;
+    height: 40px;
+    line-height: 40px;
+    margin: 0;
+    border-radius: 8px !important;
+    box-sizing: border-box;
+    transition: all 0.15s ease;
+}
+.calendar-legend {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    margin-top: 15px;
+    font-size: 0.85rem;
+    color: #43352c;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.legend-box {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    border-radius: 4px;
+    border: 1px solid;
+}
+
+
+/* Available */
+
+.legend-box.available {
+    background-color: #ffffff;
+    border-color: #d8ccc2;
+}
+
+
+/* Booked */
+
+.legend-box.booked {
+    background-color: #eadbd5;
+    border-color: #d5beb5;
+}
+
+
+/* Your selected dates */
+
+.legend-box.your-dates {
+    background-color: #8b6b5f;
+    border-color: #8b6b5f;
+}
+/* Booking calendar + quote */
+
+.booking-box {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+.booking-box-title {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    color: #43352c;
+    margin-bottom: 20px;
+}
+
+
+/* Quote */
+
+.quote-box {
+    color: #43352c;
+}
+
+.quote-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.quote-row span {
+    color: #6d5b4d;
+}
+
+.quote-row strong {
+    color: #43352c;
+}
+
+.quote-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.25rem;
+    font-weight: 600;
+    padding-top: 5px;
+}
+
+.quote-message {
+    margin-top: 20px;
+    padding: 10px;
+    background: #f5efe5;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #6d5b4d;
+}
+
+
+/* Mobile */
+
+@media (max-width: 991px) {
+
+    .booking-box {
+        margin-bottom: 5px;
+    }
+
+}
+#separateRooms {
+    margin-left: 5px;
+    margin-right: 8px;
+}
+
+.form-check {
+    padding-left: 0px;
+    margin-top: 15px;
+}
+
+.availability-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 15px;
+    margin-top: 12px;
+    background: #fff4f1;
+    border: 1px solid #e8c5bc;
+    border-radius: 8px;
+    color: #713c32;
+    font-size: 13px;
+}
+
+.availability-error[hidden] {
+    display: none;
+}
+
+.availability-error .error-icon {
+    background: #a95747;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    text-align: center;
+    flex-shrink: 0;
+    font-weight: bold;
+}
+
+.availability-error strong {
+    display: block;
+    margin-bottom: 3px;
+}
+
+.availability-error p {
+    margin: 0;
+}
+
+.availability-error button {
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: #713c32;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* PORT ALICE LOCAL INFORMATION */
+
+.local-info-section {
+    margin-top: 25px;
+    width: 100%;
+}
+
+.local-info-heading {
+    margin-bottom: 16px;
+}
+
+.local-info-heading h4 {
+    color: #183b49;
+    font-family: 'Cinzel', serif;
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.local-info-heading p,
+.local-map-heading p {
+    color: #777;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* WEATHER AND TIDE CARDS */
+
+.local-info-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.local-info-card {
+    background: #f5f3ed;
+    border: 1px solid #e8e4d9;
+    border-radius: 10px;
+    padding: 17px;
+    min-width: 0;
+}
+
+.local-info-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #53666d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.local-info-icon {
+    font-size: 18px;
+}
+
+.weather-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.weather-main #localTemperature {
+    color: #183b49;
+    font-size: 35px;
+    font-weight: 600;
+}
+
+.weather-main #weatherIcon {
+    font-size: 27px;
+}
+
+.local-info-card p {
+    color: #555;
+    font-size: 13px;
+    margin: 3px 0 12px;
+}
+
+.weather-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: #777;
+    font-size: 11px;
+}
+
+.weather-details strong {
+    color: #183b49;
+}
+
+.local-info-card small {
+    display: block;
+    color: #929292;
+    font-size: 10px;
+    margin-top: 13px;
+}
+
+.tide-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 15px;
+    color: #183b49;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.tide-icon {
+    font-size: 25px;
+}
+
+.tide-link {
+    display: inline-block;
+    color: #183b49;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid #183b49;
+    padding-bottom: 3px;
+}
+
+.tide-link:hover {
+    color: #a17b4a;
+}
+
+/* MAP */
+
+.local-map-heading {
+    margin-bottom: 10px;
+}
+
+.local-map-heading h5 {
+    color: #183b49;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.local-map-container {
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid #e5e1d8;
+}
+
+.local-map-container iframe {
+    display: block;
+    width: 100%;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+
+    .local-info-cards {
+        gap: 8px;
+    }
+
+    .local-info-card {
+        padding: 12px;
+    }
+
+    .weather-main #localTemperature {
+        font-size: 29px;
+    }
+
+    .weather-details {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .local-info-card small {
+        font-size: 9px;
+    }
+.price-breakdown-inline {
+    display: block;
+    font-size: 0.38rem !important;
+    line-height: 1;
+    color: #c5ccdc;
+    margin: 0;
+    padding: 0;
+}
+
+.quote-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+}
+
+/* ==========================================
+   RESPONSIVE AVAILABILITY CALENDAR
+   ========================================== */
+
+@media (max-width: 576px) {
+    .booking-box {
+        padding: 15px;
+    }
+
+    #availabilityCalendar {
+        padding: 0 5px;
+    }
+
+    #availabilityCalendar .flatpickr-day {
+        height: 36px;
+        line-height: 36px;
+    }
+}
