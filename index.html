@@ -5,13 +5,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta name="description" content="" />
         <meta name="author" content="" />
-        <title>The Inlet View|Port Alice</title>
+        <title>The Inlet View | Port Alice</title>
 		<script type="application/ld+json">
 {
   "@context":"https://schema.org",
   "@type":"BedAndBreakfast",
   "name":"The Inlet View",
-  "url":"https://yourdomain.com",
+  "url":"https://theinletview.com",
   "address":{
     "@type":"PostalAddress",
     "addressLocality":"Port Alice",
@@ -20,7 +20,7 @@
   }
 }
 </script><!-- Favicon-->
-        <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="assets/img/logos/logochpt.png?v=2">
         <!-- Font Awesome icons (free version)-->
         <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
         <!-- Google fonts-->
@@ -45,16 +45,362 @@
 		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 		
 		<script>
-const today = new Date().toISOString().split("T")[0];
 
-document.getElementById("checkin").setAttribute("min", today);
-document.getElementById("checkout").setAttribute("min", today);
 
 document.getElementById("checkin").addEventListener("change", function() {
     document.getElementById("checkout").setAttribute("min", this.value);
 });
 </script>
-    </head>
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const checkin = document.getElementById("checkin");
+    const checkout = document.getElementById("checkout");
+
+
+    const AVAILABILITY_URL =
+        "https://script.google.com/macros/s/AKfycbwzuhoPY4WWxK-ohJhnrV16ofPOAlx3xA1pUXdyihxcrMn9dj2JlJDF2e7ywk9qWEPY/exec";
+
+
+    fetch(AVAILABILITY_URL)
+
+        .then(response => response.json())
+
+        .then(bookings => {
+
+            console.log("Airbnb bookings:", bookings);
+
+
+            // ==========================================
+            // IS THIS DATE AN OCCUPIED NIGHT?
+            //
+            // Example:
+            // start = Aug 20
+            // end   = Aug 21
+            //
+            // Aug 20 and Aug 21 are occupied.
+            // Aug 22 is checkout.
+            // ==========================================
+
+            function isBooked(date) {
+
+                const dateString =
+                    flatpickr.formatDate(date, "Y-m-d");
+
+                return bookings.some(booking => {
+
+                    return (
+                        dateString >= booking.start &&
+                        dateString <= booking.end
+                    );
+
+                });
+
+            }
+
+
+            // ==========================================
+            // IS THIS DATE AN EXISTING CHECKOUT?
+            // ==========================================
+
+            function isCheckoutDate(date) {
+
+                const dateString =
+                    flatpickr.formatDate(date, "Y-m-d");
+
+                return bookings.some(booking => {
+
+                    return dateString === booking.checkout;
+
+                });
+
+            }
+
+
+            // ==========================================
+            // CHECK WHETHER ALL NIGHTS ARE AVAILABLE
+            //
+            // IMPORTANT:
+            // checkout date itself is NOT checked.
+            // ==========================================
+
+            function rangeIsAvailable(
+                startDate,
+                checkoutDate
+            ) {
+
+                let currentDate =
+                    new Date(startDate);
+
+
+                while (currentDate < checkoutDate) {
+
+                    if (isBooked(currentDate)) {
+                        return false;
+                    }
+
+                    currentDate.setDate(
+                        currentDate.getDate() + 1
+                    );
+
+                }
+
+                return true;
+
+            }
+
+
+            // ==========================================
+            // CALENDAR
+            // ==========================================
+
+            flatpickr("#availabilityCalendar", {
+
+                inline: true,
+
+                mode: "range",
+
+                dateFormat: "Y-m-d",
+
+                minDate: "today",
+
+
+                // ======================================
+                // COLOR BOOKED NIGHTS
+                // ======================================
+
+                onDayCreate: function (
+                    dObj,
+                    dStr,
+                    fp,
+                    dayElem
+                ) {
+
+                    if (isBooked(dayElem.dateObj)) {
+
+                        dayElem.style.setProperty(
+                            "background-color",
+                            "#eadbd5",
+                            "important"
+                        );
+
+                        dayElem.style.setProperty(
+                            "color",
+                            "#8b6b5f",
+                            "important"
+                        );
+
+                        dayElem.style.setProperty(
+                            "border",
+                            "1px solid #d5beb5",
+                            "important"
+                        );
+
+                        dayElem.style.setProperty(
+                            "border-radius",
+                            "6px",
+                            "important"
+                        );
+
+                        dayElem.style.setProperty(
+                            "opacity",
+                            "1",
+                            "important"
+                        );
+
+                        dayElem.style.setProperty(
+                            "text-decoration",
+                            "line-through",
+                            "important"
+                        );
+
+                    }
+
+                },
+
+
+                // ======================================
+                // DATE SELECTION
+                // ======================================
+
+                onChange: function (
+                    selectedDates,
+                    dateStr,
+                    instance
+                ) {
+
+
+                    // ==================================
+                    // FIRST CLICK = CHECK-IN
+                    // ==================================
+
+                    if (selectedDates.length === 1) {
+
+                        const selectedDate =
+                            selectedDates[0];
+
+
+                        // A booked night cannot
+                        // be check-in.
+
+                        if (isBooked(selectedDate)) {
+
+                            alert(
+                                "This date is unavailable for check-in."
+                            );
+
+                            instance.clear();
+
+                            checkin.value = "";
+                            checkout.value = "";
+
+                            return;
+
+                        }
+
+
+                        // IMPORTANT:
+                        //
+                        // We DO NOT block an existing
+                        // checkout date here.
+                        //
+                        // This allows:
+                        //
+                        // Previous booking:
+                        // Aug 18 → Aug 19
+                        //
+                        // New booking:
+                        // Aug 19 → Aug 20
+                        //
+                        // if your turnover rules allow it.
+
+                        checkin.value =
+                            flatpickr.formatDate(
+                                selectedDate,
+                                "Y-m-d"
+                            );
+
+                        checkout.value = "";
+checkin.dispatchEvent(new Event("change"));
+checkout.dispatchEvent(new Event("change"));
+
+                    }
+
+
+                    // ==================================
+                    // SECOND CLICK = CHECK-OUT
+                    // ==================================
+
+                    if (selectedDates.length === 2) {
+
+                        const startDate =
+                            selectedDates[0];
+
+                        const checkoutDate =
+                            selectedDates[1];
+
+
+                        // --------------------------------
+                        // CHECKOUT MUST BE AFTER CHECK-IN
+                        // --------------------------------
+
+                        if (checkoutDate <= startDate) {
+
+                            alert(
+                                "Check-out must be after check-in."
+                            );
+
+                            instance.clear();
+
+                            checkin.value = "";
+                            checkout.value = "";
+
+                            return;
+
+                        }
+
+
+                        // --------------------------------
+                        // CHECK ALL NIGHTS
+                        //
+                        // Checkout itself is excluded.
+                        // --------------------------------
+
+                        if (
+                            !rangeIsAvailable(
+                                startDate,
+                                checkoutDate
+                            )
+                        ) {
+
+                           document.getElementById("availabilityError").hidden = false;
+
+                            instance.clear();
+
+                            checkin.value = "";
+                            checkout.value = "";
+
+                            return;
+
+                        }
+
+
+                        // =================================
+                        // VALID BOOKING
+                        // =================================
+
+                        checkin.value =
+                            flatpickr.formatDate(
+                                startDate,
+                                "Y-m-d"
+                            );
+
+                        checkout.value =
+                            flatpickr.formatDate(
+                                checkoutDate,
+                                "Y-m-d"
+                            );
+checkin.dispatchEvent(new Event("change"));
+checkout.dispatchEvent(new Event("change"));
+
+
+                        console.log(
+                            "Check-in:",
+                            checkin.value
+                        );
+
+                        console.log(
+                            "Check-out:",
+                            checkout.value
+                        );
+
+                    }
+
+                }
+
+            });
+
+        })
+
+
+        .catch(error => {
+
+            console.error(
+                "Unable to load Airbnb availability:",
+                error
+            );
+
+        });
+
+});
+
+</script>
+   </head>
     <body id="page-top">
 <!-- Navigation -->
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav">
@@ -284,6 +630,25 @@ document.getElementById("checkin").addEventListener("change", function() {
 
         <div class="row mt-5">
 
+
+<div class="col-md-4 mb-4">
+                <div class="review-card">
+
+                    <div class="stars">
+                        ★★★★★
+                    </div>
+
+                    <p>
+                        "I absolutely loved my stay here! Kiventh was incredibly responsive, helpful, and easy to talk to. He was always just a text away and made us feel very welcome. We also tried the homemade breakfast, which was absolutely delicious. It was our first time trying Sri Lankan food, and we loved it! The warm hospitality made our stay even more memorable. Would definitely recommend staying here and would love to visit again!"
+                    </p>
+
+                    <h6>
+                        — Maggie, Victoria</br >(Airbnb Guest)
+                    </h6>
+
+                </div>
+            </div>
+
             <div class="col-md-4 mb-4">
                 <div class="review-card">
 
@@ -352,6 +717,8 @@ document.getElementById("checkin").addEventListener("change", function() {
 
                 </div>
             </div>
+
+
 			<div class="col-md-4 mb-4">
                 <div class="review-card">
 
@@ -422,142 +789,261 @@ document.getElementById("checkin").addEventListener("change", function() {
         </div>
 
 
+ <!-- <div class="availability-box">
+
+    <div class="text-center mb-4">
+        <h3 class="availability-title">Check Availability</h3>
+        <p class="availability-subtitle">
+            Select your check-in and check-out dates
+        </p>
+     </div>
+ </div>-->
+    
+
+
+
+
+
         <form id="contactForm" action="https://formspree.io/f/maqgrzor" method="POST">
 
 
 <input type="hidden" name="_subject" value="New Booking Inquiry - The Inlet View">
-
+<input type="hidden" id="bookingTotal" name="Booking Total">
             <!-- Stay Details -->
 <!-- Stay Details -->
-<div class="row mb-4 justify-content-center">
+<!-- =========================
+     BOOKING SELECTION AREA
+========================== -->
 
-    <!-- Check-in -->
-    <div class="col-md-3 col-sm-6">
-        <div class="form-group">
-            <label class="text-white">Check-in</label>
-            <input class="form-control" required
-                   id="checkin"
-				   name="checkin"				   
-                   type="date">
+<div class="row g-4 mb-5">
+
+    <!-- 1. CALENDAR -->
+    <div class="col-lg-5">
+
+        <div class="booking-box h-100">
+
+            <h5 class="booking-box-title">
+                1. Select Your Dates
+            </h5>
+
+            <div id="availabilityCalendar"></div>
+<div id="availabilityError" class="availability-error" role="alert" hidden>
+    <span class="error-icon">!</span>
+    <div>
+        <strong>Dates unavailable</strong>
+        <p>Some of the selected nights are already booked.
+        Please choose different dates.</p>
+    </div>
+    <button type="button" onclick="hideAvailabilityError()"
+            aria-label="Close">&times;</button>
+</div>
         </div>
+
     </div>
 
 
-    <!-- Check-out -->
-    <div class="col-md-3 col-sm-6">
-        <div class="form-group">
-            <label class="text-white">Check-out</label>
-            <input class="form-control" required
-                   id="checkout" 
-				   name="checkout"
-                   type="date">
+
+    
+<!-- 2. BOOKING DETAILS -->
+<div class="col-lg-3">
+    <div class="booking-box h-100 p-3">
+
+        <h5 class="booking-box-title mb-3">2. Stay Details</h5>
+
+        <!-- Check-in / Check-out -->
+        <div class="row g-0 mb-2">
+
+            <div class="col-6">
+                <label class="form-label text-white mb-1">Check-in</label>
+                <input class="form-control form-control-sm date-seamless date-left"
+                       required id="checkin" name="checkin"
+                       type="text" placeholder="Check-in" readonly>
+            </div>
+
+            <div class="col-6">
+                <label class="form-label text-white mb-1">Check-out</label>
+                <input class="form-control form-control-sm date-seamless date-right"
+                       required id="checkout" name="checkout"
+                       type="text" placeholder="Check-out" readonly>
+            </div>
+
         </div>
+
+        <!-- Guests -->
+        <div class="row g-2 mb-3">
+
+            <div class="col-4">
+                <label class="form-label text-white mb-1">Adults</label>
+                <select class="form-control form-control-sm"
+                        id="adults" name="adults" required>
+                    <option value="">Select</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+            </div>
+
+            <div class="col-4">
+                <label class="form-label text-white mb-1">Kids</label>
+                <select class="form-control form-control-sm"
+                        id="kids" name="kids">
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3+">3+</option>
+                </select>
+            </div>
+
+            <div class="col-4">
+                <label class="form-label text-white mb-1">Pets</label>
+                <select class="form-control form-control-sm"
+                        id="pets" name="pets">
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Price Summary -->
+        <div class="quote-row">
+            <span>Nights</span>
+            <strong id="quoteNights">—</strong>
+        </div>
+<div class="quote-row">
+            <span>Accommodation</span>
+            <strong id="quoteAccommodation">CAD 0.00</strong>
+        </div>
+<small class="price-breakdown-inline">
+            (Base: <span id="quoteBasePrice">CAD 184</span>
+            + Additional: <span id="quoteAdditionalFees">CAD 93</span>)
+        </small>
+        <hr>
+        
+
+        <div class="quote-total">
+    <span>
+        Total
+        
+    </span>
+
+    <strong id="quoteTotal">CAD 0.00</strong>
+</div>
+
+        <div id="quoteMessage" class="quote-message">
+            Select your dates and at least 1 adult to see your quote.
+        </div>
+
+        
+
     </div>
+</div>
 
 
-    <!-- Adults -->
-    <div class="col-md-2 col-sm-4">
-        <div class="form-group">
-            <label class="text-white">Adults</label>
-            <select class="form-control" id="adults" name="adults" required>
-                <option value="">0</option>
-                <option>1</option>
-                <option>2</option>
-                <option>3</option>
-				<option>4</option>
-            </select>
+
+
+
+<!-- 3. Guest Details -->
+<div class="col-lg-4">
+    <div class="booking-box quote-box h-100">
+
+        <h5 class="booking-box-title">3. Your Contact Details</h5>
+
+        <div class="row g-0 mb-2">
+            <input class="form-control form-control-sm"
+                   required minlength="2"
+                   id="name" name="name" type="text"
+                   placeholder="Your Name *">
         </div>
-    </div>
 
-
-    <!-- Kids -->
-    <div class="col-md-2 col-sm-4">
-        <div class="form-group">
-            <label class="text-white">Kids</label>
-            <select class="form-control" id="kids" name="kids">
-                <option value="0">0</option>
-                <option>1</option>
-                <option>2</option>
-                <option>3+</option>
-            </select>
+        <div class="row g-0 mb-2">
+            <input class="form-control form-control-sm"
+                   required
+                   id="email" name="email" type="email"
+                   placeholder="Your Email *">
         </div>
-    </div>
 
-
-    <!-- Pets -->
-    <div class="col-md-2 col-sm-4">
-        <div class="form-group">
-            <label class="text-white">Pets</label>
-            <select class="form-control" id="pets" name="pets">
-                <option>0</option>
-                <option>1</option>
-                <option>2</option>
-            </select>
+        <div class="row g-0 mb-2">
+            <input class="form-control form-control-sm"
+                   pattern="[\+0-9\s\-\(\)]{7,20}"
+                   id="phone" name="phone" type="tel"
+                   placeholder="Your Phone (e.g. +1 250 123 4567)">
         </div>
+        
+
+        <hr class="my-3">
+
+        <!--<h6 class="mb-2">Optional Experiences</h6>
+ Optional charges -->
+        <div class="quote-notes">
+            
+            <!-- <div>Breakfast: $25 per person.</div>-->
+        </div>
+        <small class="text-muted d-block mb-2">
+            Add a little something special to your stay.      </small>
+
+<div class="form-group mb-0">
+            <textarea class="form-control form-control-sm"
+                      id="message" name="message"
+                      minlength="10" maxlength="500"
+                      required rows="3"
+                      placeholder="Have a special occasion coming up or simply want to make your stay unforgettable? From surprise cakes and romantic celebrations to scenic sunset backroad drives, airport pickups, and intimate seven-course dinners, we'd love to help make your ideas a reality. Share your wishes with us!"></textarea>
+        </div>
+<div class="mt-3">
+    <button type="submit" class="btn btn-primary btn-sm w-100">
+        Book Now
+    </button>
+</div>
     </div>
 
 </div>
-            <!-- Guest Details -->
-            <div class="row align-items-stretch mb-5">
 
-                <div class="col-md-6">
+<!-- =========================
+     SUBMIT
+========================= 
+<div class="text-center">
 
-                    <div class="form-group mb-3">
-                        <input class="form-control" required
-        minlength="2"
-                               id="name"
-							   name="name"
-                               type="text"
-                               placeholder="Your Name *">
-                    </div>
+    <button class="btn btn-primary btn-xl text-uppercase"
+            id="submitButton"
+            type="submit">
 
+        Check Availability
 
-                    <div class="form-group mb-3">
-                        <input class="form-control" required
-                               id="email"
-							   name="email"
-                               type="email"
-                               placeholder="Your Email *">
-                    </div>
+    </button>
+
+</div>-->
 
 
-                    <div class="form-group mb-md-0">
-                        <input class="form-control" pattern="[\+0-9\s\-\(\)]{7,20}"
-                               id="phone"
-							    name="phone"
-                               type="tel"
-                               placeholder="Your Phone">
-                    </div>
+    </div>
 
-                </div>
+
+   
+
+    </div>
+ </div>
+
+    </div>
+
+</div>
 
 
 
-                <div class="col-md-6">
 
-                    <div class="form-group form-group-textarea mb-md-0">
-                        <textarea class="form-control" required
-                                  id="message" minlength="10" maxlength="500"
-								   name="message"
-                                  placeholder="Any special requests, arrival time, dietary preferences, or questions? ) *"></textarea>
-                    </div>
 
-                </div>
-
-            </div>
+</div>
 
 
 
-            <!-- Submit Button -->
-            <div class="text-center">
+  
+   
 
-                <button class="btn btn-primary btn-xl text-uppercase"
-                        id="submitButton"
-                        type="submit">
-                    Check Availability
-                </button>
+</div>
 
-            </div>
+
+
+
 
 
         </form>
@@ -567,17 +1053,15 @@ document.getElementById("checkin").addEventListener("change", function() {
 
 <iframe 
             src="https://www.google.com/maps?q=1036+Matsqui+Avenue+Port+Alice&output=embed"
-            width="100%" 
-            height="175"
-            style="border:0;"
+            width="90%" 
+            height="275"
+            style="border:0; display:block; margin:0 auto;"
             allowfullscreen=""
             loading="lazy">
         </iframe>
         
-
-
-    </div>
 </section>
+
 <!-- Policies Section -->
 <section class="page-section" id="policies" style="background-color:#fbfafd; padding:80px 0;">
 
@@ -913,7 +1397,20 @@ document.getElementById("contactForm").addEventListener("submit", async function
 
 <script>
 window.onload = function() {
-    document.getElementById("contactForm").reset();
+   window.addEventListener("pageshow", function() {
+
+    const form = document.getElementById("contactForm");
+
+    form.reset();
+
+    // Refresh the price calculation after resetting
+    ["checkin", "checkout", "adults", "kids", "pets"].forEach(id => {
+        document.getElementById(id).dispatchEvent(
+            new Event("change")
+        );
+    });
+
+});
 };
 </script>
 <script>
@@ -941,7 +1438,235 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+<script>
 
+document.addEventListener("DOMContentLoaded", function () {
+
+    const BASE_RATE = 184;
+    const ADDITIONAL_RATE = 93;
+
+
+    const checkin = document.getElementById("checkin");
+    const checkout = document.getElementById("checkout");
+    const adults = document.getElementById("adults");
+    const kids = document.getElementById("kids");
+    const pets = document.getElementById("pets");
+
+
+    const quoteCheckin = document.getElementById("quoteCheckin");
+    const quoteCheckout = document.getElementById("quoteCheckout");
+    const quoteNights = document.getElementById("quoteNights");
+    const quoteAccommodation = document.getElementById("quoteAccommodation");
+    const quoteTotal = document.getElementById("quoteTotal");
+    const quoteMessage = document.getElementById("quoteMessage");
+const bookingTotal = document.getElementById("bookingTotal");
+
+
+    function formatMoney(amount) {
+
+        return "$" + amount.toLocaleString("en-CA", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    }
+
+
+    function formatDate(dateString) {
+
+        if (!dateString) {
+            return "—";
+        }
+
+        const date = new Date(dateString + "T00:00:00");
+
+        return date.toLocaleDateString("en-CA", {
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        });
+
+    }
+
+
+    function getNights() {
+
+        if (!checkin.value || !checkout.value) {
+            return 0;
+        }
+
+        const start =
+            new Date(checkin.value + "T00:00:00");
+
+        const end =
+            new Date(checkout.value + "T00:00:00");
+
+        const difference =
+            end - start;
+
+        return Math.round(
+            difference / (1000 * 60 * 60 * 24)
+        );
+
+    }
+
+
+    function updateQuote() {
+
+        const adultCount =
+            parseInt(adults.value) || 0;
+
+        const kidCount =
+            kids.value === "3+"
+                ? 3
+                : parseInt(kids.value) || 0;
+
+        const petCount =
+            parseInt(pets.value) || 0;
+
+        const nights =
+            getNights();
+
+
+        /* Show selected dates */
+
+       /* quoteCheckin.textContent =
+            formatDate(checkin.value);
+
+        quoteCheckout.textContent =
+            formatDate(checkout.value);*/
+
+
+        /* Require at least one adult */
+
+        if (adultCount < 1) {
+
+            quoteNights.textContent = "—";
+            quoteAccommodation.textContent = "$0.00";
+            quoteTotal.textContent = "$0.00";
+
+            quoteMessage.textContent =
+                "Please select at least 1 adult to calculate your stay.";
+            bookingTotal.value = "";
+            return;
+        }
+
+
+        /* Require valid dates */
+
+        if (nights < 1) {
+
+            quoteNights.textContent = "—";
+            quoteAccommodation.textContent = "$0.00";
+            quoteTotal.textContent = "$0.00";
+
+            quoteMessage.textContent =
+                "Please select your check-in and check-out dates.";
+
+            return;
+        }
+
+
+        /* Number of guests */
+
+        const guestCount =
+            adultCount + kidCount;
+
+
+        /* Base rate covers 2 people */
+
+        const additionalGuests =
+            Math.max(0, guestCount - 2);
+
+
+        /* Nightly accommodation */
+
+        let nightlyRate =
+            BASE_RATE +
+            (additionalGuests * ADDITIONAL_RATE);
+
+
+        /* Pet charge */
+
+        nightlyRate +=
+            petCount * ADDITIONAL_RATE;
+
+
+        /* Total accommodation */
+
+        const accommodationTotal =
+            nightlyRate * nights;
+
+bookingTotal.value = "CAD $" + accommodationTotal.toFixed(2);
+        /* Update quote */
+
+        quoteNights.textContent =
+            nights;
+
+        quoteAccommodation.textContent =
+            formatMoney(accommodationTotal);
+
+        quoteTotal.textContent =
+            formatMoney(accommodationTotal);
+
+
+        quoteMessage.textContent =
+            nights +
+            (nights === 1 ? " night" : " nights") +
+            " • " +
+            guestCount +
+            (guestCount === 1 ? " guest" : " guests");
+
+
+    }
+
+
+    /* Watch for changes */
+
+    checkin.addEventListener(
+        "change",
+        updateQuote
+    );
+
+    checkout.addEventListener(
+        "change",
+        updateQuote
+    );
+
+    adults.addEventListener(
+        "change",
+        updateQuote
+    );
+
+    kids.addEventListener(
+        "change",
+        updateQuote
+    );
+
+    pets.addEventListener(
+        "change",
+        updateQuote
+    );
+
+
+    /* Initial calculation */
+
+    updateQuote();
+
+});
+
+function hideAvailabilityError() {
+    document.getElementById("availabilityError").hidden = true;
+}
+["checkin", "checkout"].forEach(id => {
+    document.getElementById(id).addEventListener("change", function () {
+        hideAvailabilityError();
+
+
+    });
+});
+
+</script>
 </body>
 </html>
 

@@ -1,3 +1,4 @@
+<html>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,16 +19,20 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
+    padding: 25px;
+    box-sizing: border-box;
     text-align: center;
 }
 
 .thankyou-box {
     max-width: 650px;
+    width: 100%;
     padding: 50px;
     background: #ffffff;
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    box-sizing: border-box;
 }
 
 h1 {
@@ -37,8 +42,19 @@ h1 {
 }
 
 p {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     line-height: 1.8;
+}
+
+.security-notice {
+    margin-top: 25px;
+    padding: 18px;
+    background: #f5f6fa;
+    border-left: 4px solid #0a1047;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    text-align: left;
 }
 
 .btn {
@@ -55,28 +71,89 @@ p {
     background: #8b5e3c;
 }
 
+@media (max-width: 576px) {
+    .thankyou-box {
+        padding: 30px 22px;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    p {
+        font-size: 0.95rem;
+    }
+}
+
+.payment-options {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 15px 0 20px;
+}
+
+.payment-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 20px;
+    min-width: 170px;
+    border: 1px solid #e0e3eb;
+    border-radius: 8px;
+    color: #0a1047;
+    background: #f8f9fc;
+}
+
+.payment-option i {
+    font-size: 1.3rem;
+}
+
+.payment-option small {
+    font-size: 0.75rem;
+    color: #666;
+}
 </style>
 
 </head>
 
 <body>
 
+
 <div class="thankyou-box">
 
-    <h1>Thank You!</h1>
+    <h2>Thank You!</h2>
 
     <p>
-        Thank you for reaching out to <strong>The Inlet View</strong>.
-        We have received your inquiry and are delighted that you are considering staying with us in beautiful Port Alice, BC.
-    </p>
+        Thank you for choosing <strong>The Inlet View</strong>!
+        You will receive the payment details shortly. We offer the following payment options:
+</p>
 
-    <p>
-        Our team will review your request and get back to you shortly with availability and next steps.
-    </p>
+<div class="payment-options">
 
-    <p>
-        We look forward to welcoming you for a peaceful coastal getaway.
-    </p>
+    <span class="payment-option">
+        <i class="fa-solid fa-building-columns"></i>
+        <strong>Interac e-Transfer</strong>
+        <small>For guests within Canada</small>
+    </span>
+
+    <span class="payment-option">
+        <i class="fa-regular fa-credit-card"></i>
+        <strong>Stripe</strong>
+        <small>For international guests</small>
+    </span>
+
+</div>
+
+<p>Your reservation will be confirmed once payment has been received and your official booking confirmation has been sent.
+</p>
+
+    <div class="security-notice">
+        <strong>Security Notice:</strong>
+        For your security, only respond to emails from
+        <strong>theinletview@gmail.com</strong>.
+    </div>
 
     <a href="index.html" class="btn">
         Return to Home
